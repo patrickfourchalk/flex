@@ -30,6 +30,13 @@ export default function ProtectedLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
         }}
       />
+        <Tabs.Screen
+          name="(tabs)/calendar"
+          options={{
+            title: 'Calendar',
+            tabBarIcon: ({ color }) => <IconSymbol size={28} name="calendar" color={color} />
+          }}
+        />
       <Tabs.Screen
         name="(tabs)/profile"
         options={{
