@@ -25,6 +25,12 @@ This project's objective is to be a mobile application used by sports trainers a
 - `FS-15`: Text notes, video, and photo attachments must be visible to all participants of the calendar event.
 - `FS-16`: The calendar must only support JPEG image attachments with a combined maximum of 25 MB of image storage per calendar event.
 - `FS-17`: The calendar must only support MP4 video attachments with a combined maximum of 100 MB of video storage per calendar event.
+- `FS-18`: The app must only allow user data to be input if the user is logged in to an account.
+- `FS-19`: All participants of a calendar event must be able to view notes, photos, and videos input by any other participant of the calendar event.
+- `FS-20`: Notes, photos, and videos must only be allowed to be edited or deleted by the participant who created the data.
+- `FS-21`: Mock accounts must only be used in a demo flow. They must be set to be the logged in user before the app is started for the demo.
+- `FS-22`: Session data must be restricted to the signed-in user.
+- `FS-23`: The app must validate all user inputs to check for offensive content (swearing, nudity, other inappropriate content) and cyber attacks (SQL injection).
 
 ## Non-Functional Requirements
 
@@ -34,3 +40,8 @@ This project's objective is to be a mobile application used by sports trainers a
 - `NFS-04`: The app should communicate data with other processes and services in JSON.
 - `NFS-05`: The app should communicate all dates and times in the format "YYYY-MM-dd HH-mm-ss.ffffff", where hours are in 24h format.
 - `NFS-06`: The app should format all time data in UTC.
+- `NFS-07`: The app should consider any user input in the form of text or uploaded data as untrustworthy.
+- `NFS-08`: The app should validate any untrusted data before saving it into storage.
+- `NFS-09`: The app should consider data being read from data storage as trusted.
+- `NFS-10`: The app should allow participants of an event to save notes, photos, and videos from a calendar event.
+- `NFS-11`: If the data uploaded to the app is exposed to participants who are not authorized to access said data, the data should be deleted.

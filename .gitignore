@@ -1,0 +1,5 @@
+# GitHub Spec Kit (local state & caches)
+.specify/feature.json
+.specify/extensions/.cache/
+.specify/extensions/.backup/
+.specify/extensions/*/local-config.yml
