@@ -1,3 +1,4 @@
+/** Existing Google/Apple provider auth plus the configured local-only demo identity. */
 import * as React from "react";
 import * as WebBrowser from "expo-web-browser";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -11,11 +12,18 @@ import {
   useAuthRequest,
 } from "expo-auth-session";
 import { tokenCache } from "@/utils/cache";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import { BASE_URL } from "@/utils/constants";
 import * as jose from "jose";
 import { handleAppleAuthError } from "@/utils/handleAppleError";
 import { randomUUID } from "expo-crypto";
+import Constants from "expo-constants";
+import {
+  getConfiguredDemoUser,
+  isMockProviderIdentity,
+  toAuthUser,
+  TRAINER_USER,
+} from "@/utils/session-demo-users";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -80,6 +88,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const restoreSession = async () => {
       setIsLoading(true);
       try {
+        const configuredDemoId = Constants.expoConfig?.extra?.flexDemoUserId;
+        if (typeof configuredDemoId === "string" && configuredDemoId.length > 0) {
+          // A configured emulator demo is local-only and bypasses provider tokens.
+          setUser(toAuthUser(getConfiguredDemoUser(configuredDemoId)));
+          return;
+        }
         if (isWeb) {
           // For web: Check if we have a session cookie by making a request to a session endpoint
           const sessionResponse = await fetch(`${BASE_URL}/api/auth/session`, {
@@ -217,7 +231,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (sessionResponse.ok) {
           const sessionData = await sessionResponse.json();
-          setUser(sessionData as AuthUser);
+            if (isMockProviderIdentity(sessionData as AuthUser)) {
+              setUser(null);
+              Alert.alert("Sign-in unavailable", "Mock accounts can only be used by the configured local demo.");
+            } else setUser(sessionData as AuthUser);
         }
 
         return null; // Web doesn't use access token directly
@@ -293,7 +310,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             );
           }
 
-          setUser(decoded as AuthUser);
+                if (isMockProviderIdentity(decoded as AuthUser)) {
+                  await tokenCache?.deleteToken("accessToken");
+                  await tokenCache?.deleteToken("refreshToken");
+                  setUser(null);
+                } else setUser(decoded as AuthUser);
         }
 
         return newAccessToken; // Return the new access token
@@ -337,7 +358,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Decode the JWT access token to get user information
     if (newAccessToken) {
       const decoded = jose.decodeJwt(newAccessToken);
-      setUser(decoded as AuthUser);
+      if (isMockProviderIdentity(decoded as AuthUser)) {
+        await tokenCache?.deleteToken("accessToken");
+        await tokenCache?.deleteToken("refreshToken");
+        setAccessToken(null);
+        setRefreshToken(null);
+        setUser(null);
+        Alert.alert("Sign-in unavailable", "Mock accounts can only be used by the configured local demo.");
+        return;
+      }
+          if (isMockProviderIdentity(decoded as AuthUser)) {
+            await tokenCache?.deleteToken("accessToken");
+            await tokenCache?.deleteToken("refreshToken");
+            setAccessToken(null);
+            setRefreshToken(null);
+            setUser(null);
+            Alert.alert("Sign-in unavailable", "Mock accounts can only be used by the configured local demo.");
+          } else setUser(decoded as AuthUser);
     }
   };
 
@@ -367,6 +404,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
           if (sessionResponse.ok) {
             const sessionData = await sessionResponse.json();
+            if (isMockProviderIdentity(sessionData as AuthUser)) {
+              setUser(null);
+              Alert.alert("Sign-in unavailable", "Mock accounts can only be used by the configured local demo.");
+              return;
+            }
             setUser(sessionData as AuthUser);
           }
         } else {
@@ -445,6 +487,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
             if (sessionResponse.ok) {
               const sessionData = await sessionResponse.json();
+              if (isMockProviderIdentity(sessionData as AuthUser)) {
+                setUser(null);
+                Alert.alert("Sign-in unavailable", "Mock accounts can only be used by the configured local demo.");
+                return;
+              }
               setUser(sessionData as AuthUser);
             }
           }
@@ -467,6 +514,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   const fetchWithAuth = async (url: string, options: RequestInit) => {
+    if (user?.isMock) {
+      return new Response(JSON.stringify({ error: "Demo users have local-only access." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     if (isWeb) {
       // For web: Include credentials to send cookies
       const response = await fetch(url, {
@@ -525,6 +578,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signIn = async () => {
+    if (user?.isMock) return;
     console.log("signIn");
     try {
       if (!request) {
@@ -539,6 +593,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signInWithAppleWebBrowser = async () => {
+    if (user?.isMock) return;
     try {
       if (!appleRequest) {
         console.log("No appleRequest");
@@ -552,6 +607,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Native Apple Sign In
   const signInWithApple = async () => {
+    if (user?.isMock) return;
     try {
       const rawNonce = randomUUID();
       const credential = await AppleAuthentication.signInAsync({
@@ -652,5 +708,9 @@ export const useAuth = () => {
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
-  return context;
+  // The named provider trainer maps to the stable local session identity by email.
+  const user = context.user?.email.toLowerCase() === TRAINER_USER.email.toLowerCase()
+    ? { ...context.user, id: TRAINER_USER.id, role: "trainer" as const, isMock: false }
+    : context.user;
+  return { ...context, user };
 };

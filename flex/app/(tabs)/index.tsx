@@ -31,7 +31,7 @@ export default function HomeScreen() {
       }}
     >
       <ProfileCard />
-      <ProtectedRequestCard />
+      {!user.isMock && <ProtectedRequestCard />}
     </ThemedView>
   );
 }

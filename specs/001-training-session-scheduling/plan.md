@@ -6,31 +6,33 @@
 
 ## Summary
 
-Add session requests, acceptance and decline, calendar visibility, and participant-owned
-session notes and media to the existing Flex mobile app. Use the existing Expo and TypeScript
-application, preserve its login flows, and keep this phase's session data on one device. Both
-participants can access their shared session content when signed in on that device; the mock
-trainee is selected through the requirements' demo-launch flow, not an in-app account switch.
-The initial dataset has `wondertwinone1@gmail.com` as trainer, two mock trainees, and two
-booked sample sessions.
+Add trainer- or trainee-initiated session requests, acceptance and decline, unanimous cancellation approval, per-participant cancelled-event removal, calendar
+visibility, and participant-owned session notes and media to the existing Flex mobile app.
+Use the existing Expo and TypeScript application, preserve its Google/Apple login and logout
+flows, and keep this phase's session data on one device. A demo launch starts with its
+configured mock user already signed in; mock users cannot authenticate through Google or
+Apple. Logging out clears the demo identity and returns to the existing provider sign-in
+prompt. Both participants can access their shared session content through separate demo runs
+on that device. The initial dataset has `wondertwinone1@gmail.com` as trainer, two mock
+trainees, and two booked sample sessions.
 
 ## Technical Context
 
 **Language/Version**: TypeScript 5.9; Expo / React Native application already uses React 19 and React Native 0.81.
 
-**Primary Dependencies**: Existing Expo SDK 54, Expo Router 6, React Native, AsyncStorage 2.2, and current authentication components and routes. Add a compatible Expo local file storage dependency only if the existing app does not already provide one for media files.
+**Primary Dependencies**: Existing Expo SDK 54, Expo Router 6, React Native, AsyncStorage 2.2, and current authentication components and routes. Add SDK 54-compatible `expo-file-system`, `expo-image-picker`, and `expo-video` packages for local file persistence, image/video selection, and video viewing; use existing `expo-image` for image viewing.
 
-**Storage**: AsyncStorage for small structured local records; app-private local files for media content and metadata references. No remote synchronization or access from another device in this phase.
+**Storage**: AsyncStorage for small versioned structured local records; app-private local files for media content. Keep a previous record version until the upgraded record validates; restore it on migration failure. No database migration or remote synchronization is planned in this phase.
 
 **Testing**: Existing Expo lint workflow and project-supported unit/component or device-level validation. No additional test framework is assumed; preserve login behavior during feature validation.
 
-**Target Platform**: Android 17.0 or later device OS (API 37+), interpreting NFS-01 in `.sdd/requirements.md` as minimum runtime OS support. Expo SDK 54 currently compiles and targets API 36; the implementation does not require API 37 compilation unless NFS-01 is intended to specify compile/target API instead.
+**Target Platform**: Android emulator using Expo SDK 54 with Android API 36 compile and target settings, as specified by the phase-specific NFS-01.
 
 **Project Type**: Monolithic Expo mobile app with Expo Router routes and existing in-app API routes.
 
-**Performance Goals**: Calendar month and session details should render without a noticeable wait for the three-user, two-seed-event first-phase dataset. Media must be rejected before storage when configured per-session limits would be exceeded.
+**Performance Goals**: No general performance targets are specified. Session creation and calendar display use the explicit two-minute timeout specified in FR-021.
 
-**Constraints**: Preserve existing Google and Apple login functionality. Use existing React component conventions. Validate all user input, use safe query mechanisms where any database access applies, and apply the product's offensive-content rules to participant content. Session data is accessible from one device only. Mock accounts are used only in a demo flow and are set as the signed-in user before app startup. Booked sessions cannot be cancelled or rescheduled.
+**Constraints**: Preserve existing Google and Apple login and logout functionality, with regression coverage for both providers. Use existing React component conventions. Validate all user input and use safe query mechanisms where any database access applies; no SQL database is planned. Check notes for swearing and derogatory terms. Require every session participant to approve uploaded media after reviewing it for nudity, violence, and group-offensive symbolism; the uploader's submission counts as that participant's approval, and media remains pending until the other participant approves. Session data is local to one device and available to assigned participants, following the feature spec's phase-specific override of the SDD's signed-in-user restriction. Keep calendar and login behavior online-only as required by SDD NFS-03; local record persistence does not add an offline calendar mode. Apply a two-minute code-level timeout to session creation and calendar display; report timeout without claiming success and reconcile timed-out creation before retry to avoid duplicates. Preserve SDD FS-06's 12-month retention window, FS-10's 500-ASCII-character participant note limit, and FS-20's author-only note/media edit and deletion rule. A cancelled event remains visible to each participant until that participant removes it from their own calendar; this does not delete the session or affect the other participant's calendar. Mock accounts are available only through demo launches, are set as the signed-in user before app startup, and cannot authenticate through a provider flow. Logging out of a mock demo clears that identity and returns to the Google/Apple sign-in prompt. A booked session is cancelled only after all participants approve a deletion request; rescheduling is out of scope. Media limits are 25 MB aggregate JPEGs and 100 MB aggregate MP4s per session.
 
 **Scale/Scope**: Three initial users, two seeded booked sessions, participant-created requests, two participants per session, participant-specific notes, and supported image/video media in local storage.
 
@@ -40,12 +42,12 @@ booked sample sessions.
 
 | Principle | Plan check | Result |
 |---|---|---|
-| Preserve existing login functionality | Keep authentication routes and provider flows intact; reuse authenticated identity and validate them in regression walkthroughs. | PASS |
+| Preserve existing login functionality | Keep Google/Apple login and logout available; isolate mock identity initialization to demo launches; require regression coverage for both provider flows. | PASS |
 | Follow established React structure | Extend the current Expo Router tabs and existing component conventions under `flex/app` and `flex/components`. | PASS |
 | Document code | Document public interfaces, data rules, and non-obvious validation and storage behavior. | PASS |
 | Use a monolithic architecture | Implement as features within the existing Expo app; no separately deployed service is introduced. | PASS |
-| Validate and secure user input | Validate session fields, notes, roles, participant access, and media type/size at app boundaries. There is no SQL database in this local-first design. | PASS |
-| Migration rollback | No database migration is planned. Local data changes need a safe versioned-record fallback and must not discard user content on upgrade. | PASS |
+| Validate and secure user input | Validate session fields, notes, roles, participant access, and actual media type/size at app boundaries. Screen text for swearing and derogatory terms; use unanimous participant approval to check visual media for nudity, violence, and group-offensive symbolism before it becomes session content. There is no SQL database in this local-first design. | PASS WITH DESIGN RISK: the text screening source and coverage need documentation |
+| Migration rollback | No database migration is planned. Local record schema upgrades retain the previous record and restore it if the new version fails validation; media files are left untouched on rollback. | PASS |
 
 ## Project Structure
 
@@ -68,22 +70,26 @@ flex/
 ├── app/
 │   ├── (tabs)/calendar.tsx    # Existing calendar tab; extend for month and session flows
 │   ├── (tabs)/_layout.tsx     # Existing tab navigation
-│   └── utils/authContext.tsx  # Existing authenticated identity; do not change login semantics
+│   └── utils/authContext.tsx  # Existing provider auth; isolate mock-demo initialization/logout
 ├── components/                # Existing component structure; add reusable session UI here
 ├── utils/                     # Existing utilities; add session validation/storage helpers here
 └── package.json
 ```
 
-**Structure Decision**: Extend the current monolithic Expo Router app in `flex/`. Keep the
-calendar as the entry point and place reusable session views in the existing `components/`
-tree. Keep local domain and persistence helpers alongside the existing `flex/utils/` structure
-unless current module conventions indicate a better established location.
+**Structure Decision**: Extend the current monolithic Expo Router app in `flex/`. Replace the
+calendar screen's current device-calendar demo with the app-owned session calendar; retain
+Expo Calendar only if a later clarified feature needs OS calendar integration. Keep reusable
+session views in the existing `components/` tree and local domain/persistence helpers in
+`flex/utils/`. Keep authentication changes isolated to the existing `app/utils/authContext.tsx`
+and document the demo identity path and provider-flow protections there.
 
 **Device and demo identity boundary**: Persist session data only in the single device's local
-app storage. Restrict each account's session view to records in which that account is a
-participant. Validate trainer and trainee scenarios in separate demo launches on the same
-device, following the existing requirements for mock accounts; do not add an in-app account
-switcher or cross-device synchronization.
+app storage. Restrict session access to assigned participants, in accordance with this phase's
+override of the SDD signed-in-user-only rule. Validate trainer and trainee scenarios in
+separate demo launches on the same device; do not add cross-device synchronization. A mock
+identity is supplied before app startup only for a demo; provider sign-in must never resolve
+to a mock identity. Demo logout clears the mock identity and presents the existing
+Google/Apple sign-in screen.
 
 ## Complexity Tracking
 

@@ -5,6 +5,10 @@ export type AuthUser = {
   id: string;
   email: string;
   name: string;
+  /** True only for a local configured demo identity; providers never set it. */
+  isMock?: boolean;
+  /** Fixed local role used by the session scheduling feature. */
+  role?: "trainer" | "trainee";
   picture?: string;
   given_name?: string;
   family_name?: string;

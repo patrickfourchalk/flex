@@ -10,31 +10,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the trusted and untrusted input boundaries identified for account, session, note, and media data? [Gap, Spec §Requirements]
-- [ ] CHK002 Are the access rules for reading, editing, and deleting notes and media specified for both session participants? [Completeness, Spec §FR-008–FR-011]
-- [ ] CHK003 Are the initial login and mock-user access expectations defined well enough to distinguish authenticated users from demonstration profiles? [Clarity, Spec §FR-001–FR-002]
-- [ ] CHK004 Are security requirements for data at rest and for local files specified, including behavior when the device or app storage is shared or exposed? [Gap, Spec §Assumptions]
+- [x] CHK001 Are the trusted and untrusted input boundaries identified for account, session, note, and media data? [Gap, Spec §Requirements]
+- [x] CHK002 Are the access rules for reading, editing, and deleting notes and media specified for both session participants? [Completeness, Spec §FR-008–FR-011]
+- [x] CHK003 Are the initial login and mock-user access expectations defined well enough to distinguish authenticated users from demonstration profiles? [Clarity, Spec §FR-001–FR-002]
+- [x] CHK004 Are security requirements for data at rest and for local files specified, including behavior when the device or app storage is shared or exposed? [Gap, Spec §Assumptions]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Are validation rules for session dates, times, participant roles, and content defined with objective acceptance criteria? [Clarity, Spec §FR-003–FR-006, FR-013–FR-014]
-- [ ] CHK006 Are the product's offensive-content rules defined, including what content is rejected and what explanation is provided? [Ambiguity, Spec §FR-014, Assumptions]
-- [ ] CHK007 Are supported image and video formats and per-file and per-session size limits stated explicitly? [Clarity, Spec §FR-009, Assumptions]
-- [ ] CHK008 Is the phrase “other relevant cyber attacks” bounded by explicit threat cases and corresponding user-visible outcomes? [Ambiguity, Spec §FR-013]
+- [x] CHK005 Are validation rules for session dates, times, participant roles, and content defined with objective acceptance criteria? [Clarity, Spec §FR-003–FR-006, FR-013–FR-014]
+- [x] CHK006 Are the product's offensive-content rules defined, including what content is rejected and what explanation is provided? [Ambiguity, Spec §FR-014, Assumptions]
+- [x] CHK007 Are supported image and video formats and per-file and per-session size limits stated explicitly? [Clarity, Spec §FR-009, Assumptions]
+- [x] CHK008 Is the phrase “other relevant cyber attacks” bounded by explicit threat cases and corresponding user-visible outcomes? [Ambiguity, Spec §FR-013]
 
 ## Requirement Consistency
 
 - [x] CHK009 Do local-only storage and participant visibility requirements explain how both participants access shared content when using separate devices or app installations? [Conflict, Spec §FR-009–FR-010, Assumptions]
-- [ ] CHK010 Are requirements consistent between the local-only first-phase scope and broader online collaboration and approval requirements in `.sdd/requirements.md`? [Conflict, Spec §Assumptions]
-- [ ] CHK011 Are session lifecycle states consistent across the Functional Requirements and Key Entities sections, including whether cancelled sessions exist? [Consistency, Spec §FR-004, Key Entities]
-- [ ] CHK012 Are session request expiration and decline behavior consistently defined for pending requests and calendar visibility? [Gap, Spec §FR-004–FR-007]
+- [x] CHK010 Are requirements consistent between the local-only first-phase scope and broader online collaboration and approval requirements in `.sdd/requirements.md`? [Conflict, Spec §Assumptions]
+- [x] CHK011 Are session lifecycle states consistent across the Functional Requirements and Key Entities sections, including whether cancelled sessions exist? [Consistency, Spec §FR-004, Key Entities]
+- [x] CHK012 Are session request expiration and decline behavior consistently defined for pending requests and calendar visibility? [Gap, Spec §FR-004–FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are privacy and failure requirements defined for interrupted or partial local media writes and for unavailable or full storage? [Coverage, Spec §Edge Cases, FR-015]
-- [ ] CHK014 Are requirements defined for time-zone changes and daylight-saving transitions between session creation and calendar viewing? [Gap, Spec §FR-003–FR-007]
-- [ ] CHK015 Are conflict requirements clear about session duration and whether touching session boundaries count as overlapping? [Clarity, Spec §FR-006, Edge Cases]
-- [ ] CHK016 Are requirements defined for updating or removing participant notes and media, including the effect on the other participant's view? [Gap, Spec §FR-008–FR-011]
+- [x] CHK013 Are privacy and failure requirements defined for interrupted or partial local media writes and for unavailable or full storage? [Coverage, Spec §Edge Cases, FR-015]
+- [x] CHK014 Are requirements defined for time-zone changes and daylight-saving transitions between session creation and calendar viewing? [Gap, Spec §FR-003–FR-007]
+- [x] CHK015 Are conflict requirements clear about session duration and whether touching session boundaries count as overlapping? [Clarity, Spec §FR-006, Edge Cases]
+- [x] CHK016 Are requirements defined for updating or removing participant notes and media, including the effect on the other participant's view? [Gap, Spec §FR-008–FR-011]
 
 ## Acceptance Criteria Quality
 

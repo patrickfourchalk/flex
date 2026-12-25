@@ -68,6 +68,11 @@ export default function ProfileCard() {
 
   useEffect(() => {
     const fetchTokenExpirations = async () => {
+      if (user?.isMock) {
+        setAccessTokenExpiration(null);
+        setRefreshTokenExpiration(null);
+        return;
+      }
       // For web, we use the user object which contains cookie expiration
       if (isWeb && user) {
         const expTime = (user as any).cookieExpiration || user.exp || 0;
@@ -140,16 +145,16 @@ export default function ProfileCard() {
         </View>
       </View>
 
-      <View>
+      {!user?.isMock && <View>
         <ThemedText type="defaultSemiBold" style={{ textAlign: "center" }}>
           {isWeb ? "Session" : "Access Token"}:
         </ThemedText>
         <ThemedText type="defaultSemiBold" style={{ textAlign: "center" }}>
           {accessTokenExpiration !== null ? accessTokenExpiration : "..."}
         </ThemedText>
-      </View>
+      </View>}
 
-      {!isWeb && (
+      {!user?.isMock && !isWeb && (
         <View>
           <ThemedText type="defaultSemiBold" style={{ textAlign: "center" }}>
             Refresh Token:
@@ -159,6 +164,8 @@ export default function ProfileCard() {
           </ThemedText>
         </View>
       )}
+
+      {user?.isMock && <ThemedText style={{ textAlign: "center", color: "gray" }}>Local demo account · {user.role}</ThemedText>}
 
       <Button title="Sign Out" onPress={signOut} color={"red"} />
     </View>

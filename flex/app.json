@@ -30,10 +30,6 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.wondertwinone.flex",
-      "permissions": [
-        "android.permission.READ_CALENDAR",
-        "android.permission.WRITE_CALENDAR"
-      ]
     },
     "web": {
       "output": "static",
@@ -62,18 +58,14 @@
       "expo-secure-store",
       "expo-font",
       "expo-web-browser",
-      [
-        "expo-calendar",
-        {
-          "calendarPermission": "The app needs to access your calendar."
-        }
-      ]
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
+      "flexDemoUserId": "mock-trainee-one",
       "router": {},
       "eas": {
         "projectId": "33323c5a-fcd8-4973-ad75-2ca40e5af0de"

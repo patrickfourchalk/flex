@@ -34,7 +34,7 @@ This project's objective is to be a mobile application used by sports trainers a
 
 ## Non-Functional Requirements
 
-- `NFS-01`: The app should be developed to support the Android 17.0 platform at a minimum, using Expo/Typescript technologies.
+- `NFS-01`: For this phase, the app must run in the Android emulator using Expo SDK 54 and TypeScript with Android API 36 compile and target settings. This phase-specific requirement supersedes the Android 17.0 platform minimum.
 - `NFS-02`: The app should be designed to be formatted and used properly on Android smartphones in portrait orientation only.
 - `NFS-03`: The app should have calendar and account login functionality in online mode only, and display a page with no functionality saying that the user is offline in offline mode.
 - `NFS-04`: The app should communicate data with other processes and services in JSON.
